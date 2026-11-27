@@ -1,0 +1,15 @@
+# HTTPS certificates are issued automatically once DNS points to this server.
+quartier-nagold.de {
+	redir https://www.quartier-nagold.de{uri} permanent
+}
+
+www.quartier-nagold.de {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:3000
+}
+
+# Preview by IP until DNS is switched (plain HTTP). Remove after go-live.
+http://212.227.245.170 {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:3000
+}
