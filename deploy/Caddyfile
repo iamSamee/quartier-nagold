@@ -13,3 +13,7 @@ http://212.227.245.170 {
 	encode zstd gzip
 	reverse_proxy 127.0.0.1:3000
 }
+app.quartier-nagold.de {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:3000
+}
