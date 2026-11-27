@@ -23,6 +23,22 @@
 # misc
 .DS_Store
 *.pem
+*.log
+
+# SSH-/Deploy-Keys (nie committen)
+id_rsa*
+id_ed25519*
+*_deploy_key*
+*.key
+
+# Editor / IDE
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+
+# Claude Code (lokale Einstellungen)
+.claude/settings.local.json
 
 # debug
 npm-debug.log*
