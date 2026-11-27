@@ -58,7 +58,7 @@ export const siteConfig = {
   location: {
     trainStationDistance: "350 m",
     trainStationLabel: "Bahnhof Nagold",
-    cityCenterWalkingTime: "7 Minuten",
+    cityCenterWalkingTime: "7 Minutenss",
     cityCenterLabel: "Innenstadt zu Fuß",
     ldtWalkingTime: "10 Minuten",
     ldtLabel: "LDT Nagold",
