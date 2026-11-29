@@ -50,11 +50,11 @@ export function Gallery({ title, images, categories }: { title: string; images: 
 
         <ul className="gallery-grid">
           {images.map((img) => (
-            <li key={img.src}>
+            // hidden am <li>, damit gefilterte Bilder keine leere Rasterzelle hinterlassen
+            <li key={img.src} hidden={!(filter === "alle" || img.category === filter)}>
               <button
                 type="button"
                 className="gallery-item"
-                hidden={!(filter === "alle" || img.category === filter)}
                 aria-label={`${img.alt} – größer anzeigen`}
                 onClick={() => setOpen(img)}
               >
