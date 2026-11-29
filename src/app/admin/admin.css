@@ -1,0 +1,157 @@
+/* ===========================================================================
+   Editor (/admin) - eigenes Stylesheet, unabhängig vom Website-Design.
+   =========================================================================== */
+.cms-root {
+  --c-bg: #f4f5f7;
+  --c-panel: #ffffff;
+  --c-border: #e3e5ea;
+  --c-text: #1c2230;
+  --c-muted: #6b7385;
+  --c-accent: #2563eb;
+  --c-accent-soft: #e8efff;
+  --c-success: #15803d;
+  --c-danger: #b91c1c;
+  --c-dark: #151a24;
+  --radius: 8px;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--c-text);
+  background: var(--c-bg);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+.cms-root *, .cms-root *::before, .cms-root *::after { box-sizing: border-box; }
+body:has(.cms-root) { margin: 0; }
+/* :where() = keine Spezifität, damit Button-/Link-Farben greifen */
+:where(.cms-root) :where(button, input, select, textarea) { font: inherit; color: inherit; }
+:where(.cms-root) :where(h1, h3, p) { margin: 0; }
+.cms-muted { color: var(--c-muted); }
+.cms-small { font-size: 12.5px; }
+.cms-loading { display: grid; place-items: center; min-height: 100vh; color: var(--c-muted); }
+
+/* --- Buttons ---------------------------------------------------------------- */
+.cms-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
+  height: 34px; padding: 0 14px; border-radius: 6px; border: 1px solid var(--c-border);
+  background: #fff; color: var(--c-text); font-weight: 600; font-size: 13px; cursor: pointer;
+  text-decoration: none; white-space: nowrap; transition: background .15s, border-color .15s, opacity .15s;
+}
+.cms-btn:hover { background: #f1f3f6; }
+.cms-btn:disabled { opacity: .45; cursor: default; }
+.cms-btn-primary { background: var(--c-accent); border-color: var(--c-accent); color: #fff; }
+.cms-btn-primary:hover:not(:disabled) { background: #1d4fd8; }
+.cms-btn-ghost { background: transparent; border-color: transparent; color: #c9cfdb; }
+.cms-btn-ghost:hover { background: rgba(255,255,255,.08); color: #fff; }
+.cms-btn-small { height: 30px; padding: 0 12px; font-size: 12.5px; }
+.cms-btn:focus-visible, .cms-link:focus-visible, .cms-tabs button:focus-visible, .cms-group-head:focus-visible {
+  outline: 2px solid var(--c-accent); outline-offset: 2px;
+}
+.cms-link { border: 0; background: none; padding: 0; color: var(--c-accent); font-size: 12px; font-weight: 600; cursor: pointer; }
+.cms-link:hover { text-decoration: underline; }
+
+/* --- Layout ------------------------------------------------------------------- */
+.cms-app {
+  display: grid; height: 100vh;
+  grid-template-columns: 380px 1fr; grid-template-rows: 52px 1fr;
+  grid-template-areas: "top top" "panel stage";
+}
+.cms-topbar {
+  grid-area: top; display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: 0 12px 0 18px; background: var(--c-dark); color: #fff;
+}
+.cms-topbar-left { display: flex; align-items: baseline; gap: .5rem; min-width: 0; }
+.cms-brand { font-weight: 700; font-size: 15px; }
+.cms-brand-sub { color: #8b93a7; font-size: 13px; }
+.cms-topbar-center { display: flex; align-items: center; gap: .75rem; }
+.cms-topbar-right { display: flex; align-items: center; gap: .35rem; }
+.cms-topbar-right form { margin: 0; }
+.cms-topbar .cms-select { background: #232a38; border-color: #333c4e; color: #fff; }
+
+.cms-devices { display: flex; background: #232a38; border-radius: 6px; padding: 2px; }
+.cms-devices button { display: grid; place-items: center; width: 34px; height: 28px; border: 0; border-radius: 4px; background: none; color: #8b93a7; cursor: pointer; }
+.cms-devices button:hover { color: #fff; }
+.cms-devices button.is-active { background: #3a4357; color: #fff; }
+
+.cms-status { font-size: 12.5px; color: #8b93a7; margin-right: .5rem; max-width: 22rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cms-status-saved { color: #4ade80; }
+.cms-status-error { color: #fca5a5; }
+.cms-status-saving { color: #fff; }
+
+/* --- Linkes Panel ------------------------------------------------------------- */
+.cms-panel { grid-area: panel; display: flex; flex-direction: column; min-height: 0; background: var(--c-panel); border-right: 1px solid var(--c-border); }
+.cms-tabs { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--c-border); }
+.cms-tabs button { height: 44px; border: 0; border-bottom: 2px solid transparent; background: none; font-weight: 600; color: var(--c-muted); cursor: pointer; }
+.cms-tabs button:hover { color: var(--c-text); }
+.cms-tabs button.is-active { color: var(--c-accent); border-bottom-color: var(--c-accent); }
+.cms-panel-body { flex: 1; overflow-y: auto; padding-bottom: 1.5rem; }
+.cms-panel-hint { padding: 10px 16px; border-top: 1px solid var(--c-border); font-size: 12px; color: var(--c-muted); background: #fafbfc; }
+
+.cms-search { position: sticky; top: 0; z-index: 2; padding: 12px 14px; background: var(--c-panel); border-bottom: 1px solid var(--c-border); }
+.cms-search input { width: 100%; height: 34px; padding: 0 12px; border: 1px solid var(--c-border); border-radius: 6px; background: #f8f9fb; }
+.cms-search input:focus { outline: none; border-color: var(--c-accent); background: #fff; }
+
+.cms-group { border-bottom: 1px solid var(--c-border); }
+.cms-group-head {
+  display: flex; align-items: center; gap: .5rem; width: 100%; padding: 13px 16px;
+  border: 0; background: none; font-weight: 650; text-align: left; cursor: pointer;
+}
+.cms-group-head:hover { background: #f8f9fb; }
+.cms-group-head > span:first-child { flex: 1; }
+.cms-group-title { padding: 14px 16px 4px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--c-muted); }
+.cms-group-body { padding: 4px 16px 14px; display: grid; gap: 12px; }
+.cms-chevron { color: var(--c-muted); transition: transform .15s; }
+.cms-chevron.is-open { transform: rotate(180deg); }
+.cms-badge { font-size: 11px; font-weight: 600; color: var(--c-accent); background: var(--c-accent-soft); padding: 2px 7px; border-radius: 999px; }
+.cms-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #f59e0b; margin-right: 6px; vertical-align: middle; }
+
+.cms-field { border-radius: var(--radius); padding: 8px; margin: -8px; transition: background .2s; }
+.cms-field.is-selected { background: var(--c-accent-soft); }
+.cms-field-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: 5px; }
+.cms-field-head label, .cms-image-label { font-size: 12.5px; font-weight: 600; color: #3a4252; }
+.cms-field textarea {
+  display: block; width: 100%; padding: 8px 10px; resize: vertical; min-height: 36px;
+  border: 1px solid var(--c-border); border-radius: 6px; background: #fff; line-height: 1.45;
+}
+.cms-field textarea:focus, .cms-alt:focus, .cms-color input[type="text"]:focus, .cms-select:focus {
+  outline: none; border-color: var(--c-accent); box-shadow: 0 0 0 3px rgba(37,99,235,.15);
+}
+
+/* Bilder */
+.cms-image { display: grid; grid-template-columns: 96px 1fr; gap: 12px; align-items: start; cursor: default; }
+.cms-image-thumb { position: relative; width: 96px; height: 72px; border-radius: 6px; overflow: hidden; background: #e9ecf1 repeating-conic-gradient(#dfe3e9 0 25%, #eef1f5 0 50%) 0 0 / 14px 14px; border: 1px solid var(--c-border); }
+.cms-image-thumb img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.cms-image-busy { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(255,255,255,.85); font-size: 11.5px; font-weight: 600; }
+.cms-image-info { display: grid; gap: 7px; min-width: 0; }
+.cms-image-info .cms-btn { justify-self: start; }
+.cms-alt { width: 100%; height: 30px; padding: 0 9px; border: 1px solid var(--c-border); border-radius: 6px; font-size: 12.5px; }
+
+/* Design */
+.cms-color { display: flex; gap: 8px; margin-top: 6px; }
+.cms-color input[type="color"] { width: 44px; height: 34px; padding: 2px; border: 1px solid var(--c-border); border-radius: 6px; background: #fff; cursor: pointer; }
+.cms-color input[type="text"] { width: 110px; height: 34px; padding: 0 10px; border: 1px solid var(--c-border); border-radius: 6px; font-family: ui-monospace, monospace; text-transform: uppercase; }
+.cms-select { height: 32px; padding: 0 10px; border: 1px solid var(--c-border); border-radius: 6px; background: #fff; }
+.cms-select-full { width: 100%; height: 34px; }
+.cms-font-sample { margin-top: 8px; padding: 10px 12px; border: 1px dashed var(--c-border); border-radius: 6px; font-size: 17px; }
+
+/* --- Vorschau ------------------------------------------------------------------ */
+.cms-stage { grid-area: stage; display: flex; justify-content: center; min-height: 0; padding: 16px; overflow: auto; background: #e6e8ec; }
+.cms-frame-wrap { height: 100%; max-width: 100%; transition: width .25s ease; box-shadow: 0 2px 6px rgba(0,0,0,.08), 0 12px 32px rgba(0,0,0,.08); border-radius: 6px; overflow: hidden; background: #fff; }
+.cms-frame { display: block; width: 100%; height: 100%; border: 0; }
+
+/* --- Login --------------------------------------------------------------------- */
+.cms-login { display: grid; place-items: center; min-height: 100vh; padding: 1.5rem; }
+.cms-login-card { width: 100%; max-width: 380px; padding: 32px; background: #fff; border: 1px solid var(--c-border); border-radius: 12px; box-shadow: 0 10px 30px rgba(20,26,36,.08); }
+.cms-login-brand { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--c-muted); }
+.cms-login-card h1 { margin: 6px 0 6px; font-size: 22px; }
+.cms-login-form { display: grid; gap: 8px; margin-top: 20px; }
+.cms-login-form label { font-weight: 600; font-size: 13px; }
+.cms-login-form input { height: 40px; padding: 0 12px; border: 1px solid var(--c-border); border-radius: 6px; }
+.cms-login-form input:focus { outline: none; border-color: var(--c-accent); box-shadow: 0 0 0 3px rgba(37,99,235,.15); }
+.cms-login-form .cms-btn { height: 40px; margin-top: 8px; }
+.cms-error { color: var(--c-danger); font-size: 13px; font-weight: 500; }
+
+@media (max-width: 900px) {
+  .cms-app { grid-template-columns: 1fr; grid-template-rows: 52px 45vh 1fr; grid-template-areas: "top" "stage" "panel"; }
+  .cms-topbar-center, .cms-status { display: none; }
+}

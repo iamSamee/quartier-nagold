@@ -2,6 +2,7 @@
 import type { Metadata } from "next";
 import { getLandingPage, type LandingPage } from "@/config/site";
 import { pageMetadata } from "@/lib/metadata";
+import { getCms } from "@/cms/store";
 import { breadcrumbSchema, faqSchema } from "@/lib/helpers";
 import { JsonLd } from "./JsonLd";
 import { PresetInquiryType } from "./BookingProvider";
@@ -19,8 +20,9 @@ export function landingMetadata(slug: string): Metadata {
   return pageMetadata({ title: page.title, absoluteTitle: true, description: page.description, path: `/${page.slug}` });
 }
 
-export function LandingPageContent({ slug }: { slug: string }) {
+export async function LandingPageContent({ slug }: { slug: string }) {
   const page = requirePage(slug);
+  const { faq } = await getCms();
   return (
     <>
       <JsonLd
@@ -29,7 +31,7 @@ export function LandingPageContent({ slug }: { slug: string }) {
           { name: page.label, path: `/${page.slug}` },
         ])}
       />
-      <JsonLd data={faqSchema()} />
+      <JsonLd data={faqSchema(faq)} />
       <PresetInquiryType inquiryType={page.inquiryType} source={`landing-${page.slug}`} />
       <LandingHero page={page} />
       <Benefits />

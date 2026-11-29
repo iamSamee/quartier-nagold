@@ -208,11 +208,12 @@ export function organizationSchema(): Json {
   });
 }
 
-export function faqSchema(): Json {
+/** FAQ-Schema; `items` sind die (ggf. im CMS geänderten) Fragen und Antworten. */
+export function faqSchema(items: { question: string; answer: string }[] = faqItems): Json {
   return {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: faqItems.map((item) => ({
+    mainEntity: items.map((item) => ({
       "@type": "Question",
       name: item.question,
       acceptedAnswer: { "@type": "Answer", text: item.answer },

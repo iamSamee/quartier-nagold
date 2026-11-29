@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { pageMetadata } from "@/lib/metadata";
 import { PhoneButton } from "@/components/Buttons";
+import { SiteShell } from "@/components/SiteShell";
 
 export const metadata = pageMetadata({
   title: "Seite nicht gefunden",
@@ -11,6 +12,7 @@ export const metadata = pageMetadata({
 
 export default function NotFound() {
   return (
+    <SiteShell>
     <section className="section">
       <div className="container-page">
         <div className="not-found-box">
@@ -27,5 +29,6 @@ export default function NotFound() {
         </div>
       </div>
     </section>
+    </SiteShell>
   );
 }

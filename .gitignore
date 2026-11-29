@@ -59,3 +59,6 @@ next-env.d.ts
 
 # Anfrage-Backup-Log (enthält personenbezogene Daten)
 /data/
+
+# CMS-Inhalte (Änderungen aus dem Editor + Uploads) – liegen auf dem Server in shared/content
+/content/

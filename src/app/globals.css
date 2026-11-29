@@ -103,6 +103,8 @@
   --whatsapp-active: #0c5f55;
 
   --font-sans: 'Archivo', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* Überschriften folgen der Fließtextschrift, solange im CMS nichts anderes gewählt ist. */
+  --font-heading: var(--font-sans);
   --max-content: 1180px;
   --max-prose: 68ch;
   --shadow-card: 0 1px 2px rgba(13, 35, 64, 0.06), 0 8px 24px -12px rgba(13, 35, 64, 0.18);
@@ -135,7 +137,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 h1, h2, h3, h4, p, dl, dd { margin: 0; }
 
 h1, h2, h3 {
-  font-family: var(--font-sans);
+  font-family: var(--font-heading);
   font-weight: 700;
   color: var(--navy-900);
   letter-spacing: -0.022em;

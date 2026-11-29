@@ -8,7 +8,7 @@ import { Icon } from "./Icons";
 // ---------------------------------------------------------------------------
 // Bildergalerie: Filter + Lightbox
 // ---------------------------------------------------------------------------
-export function Gallery({ images, categories }: { images: GalleryImage[]; categories: string[] }) {
+export function Gallery({ title, images, categories }: { title: string; images: (GalleryImage & { cmsKey?: string })[]; categories: string[] }) {
   const [filter, setFilter] = useState("alle");
   const [open, setOpen] = useState<GalleryImage | null>(null);
 
@@ -28,7 +28,9 @@ export function Gallery({ images, categories }: { images: GalleryImage[]; catego
   return (
     <section id="bilder" className="section scroll-mt-20 js-gallery">
       <div className="container-page">
-        <h2 className="section-title">Bilder</h2>
+        <h2 className="section-title" data-cms="gallery.title">
+          {title}
+        </h2>
 
         {categories.length > 1 && (
           <div className="gallery-filters" role="group" aria-label="Bilder filtern">
@@ -57,7 +59,7 @@ export function Gallery({ images, categories }: { images: GalleryImage[]; catego
                 onClick={() => setOpen(img)}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={img.src} alt={img.alt} loading="lazy" />
+                <img src={img.src} alt={img.alt} loading="lazy" data-cms-img={img.cmsKey} />
               </button>
             </li>
           ))}
@@ -96,6 +98,7 @@ export function VideoFrame({
   embedUrl,
   src,
   poster,
+  posterKey,
   captions,
   alt,
   aspect,
@@ -105,6 +108,7 @@ export function VideoFrame({
   embedUrl: string;
   src: string;
   poster: string;
+  posterKey?: string;
   captions: string;
   alt: string;
   aspect: "landscape" | "portrait" | "square";
@@ -127,7 +131,7 @@ export function VideoFrame({
             >
               {poster ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={poster} alt="" className="video-poster-img" />
+                <img src={poster} alt="" className="video-poster-img" data-cms-img={posterKey} />
               ) : (
                 <span aria-hidden="true" className="video-poster-fallback" />
               )}
@@ -163,16 +167,16 @@ export function VideoFrame({
 // ---------------------------------------------------------------------------
 // Quartierkarte: "Alle Ausstattungsmerkmale anzeigen"
 // ---------------------------------------------------------------------------
-export function RoomFeatures({ features }: { features: string[] }) {
+export function RoomFeatures({ features }: { features: { key?: string; text: string }[] }) {
   const [expanded, setExpanded] = useState(false);
   const hasMore = features.length > 6;
   return (
     <>
       <ul className="room-features" data-full-count={features.length}>
         {features.map((f, i) => (
-          <li key={f} className={i >= 6 ? "room-feature-extra" : undefined} hidden={i >= 6 && !expanded}>
+          <li key={f.key ?? i} className={i >= 6 ? "room-feature-extra" : undefined} hidden={i >= 6 && !expanded}>
             <Icon name="check" className="icon icon-sm" />
-            <span>{f}</span>
+            <span data-cms={f.key}>{f.text}</span>
           </li>
         ))}
       </ul>

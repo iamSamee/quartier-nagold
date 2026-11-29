@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { siteConfig, type InquiryType } from "@/config/site";
 import { buildWhatsAppHref, hasWhatsapp } from "@/lib/booking";
+import { useCmsLabel } from "@/cms/client";
 import { useBooking } from "./BookingProvider";
 import { Icon, IconWhatsapp } from "./Icons";
 
@@ -12,9 +13,14 @@ const hasPhone = () => siteConfig.phone.trim() !== "";
 const hasEmail = () => siteConfig.email.trim() !== "";
 const telHref = () => "tel:" + siteConfig.phone.replace(/[^\d+]/g, "");
 
-/** Der zentrale Call-to-Action der gesamten Website. */
+/**
+ * Der zentrale Call-to-Action der gesamten Website.
+ * Ohne `label` gilt der Haupt-Button-Text aus dem CMS ("cta.avail").
+ * `cmsKey` markiert einen eigenen Text als im Editor bearbeitbar.
+ */
 export function AvailButton({
-  label = "Verfügbarkeit prüfen",
+  label,
+  cmsKey,
   variant = "primary",
   inquiryType,
   source = "",
@@ -22,6 +28,7 @@ export function AvailButton({
   className = "",
 }: {
   label?: string;
+  cmsKey?: string;
   variant?: "primary" | "secondary" | "on-dark" | "on-gold";
   inquiryType?: InquiryType;
   source?: string;
@@ -29,6 +36,9 @@ export function AvailButton({
   className?: string;
 }) {
   const { track, goToForm } = useBooking();
+  const defaultLabel = useCmsLabel("cta.avail") || "Verfügbarkeit prüfen";
+  const key = label === undefined ? "cta.avail" : cmsKey;
+  const text = label ?? defaultLabel;
   const variantClass = { primary: "btn-primary", "on-dark": "btn-on-dark", "on-gold": "btn-on-gold", secondary: "btn-secondary" }[variant];
   return (
     <button
@@ -39,7 +49,7 @@ export function AvailButton({
         goToForm(inquiryType ? { source, inquiryType } : { source });
       }}
     >
-      {label}
+      {key ? <span data-cms={key}>{text}</span> : text}
     </button>
   );
 }
@@ -80,11 +90,13 @@ const btnVariantClass = (v: BtnVariant) =>
 export function PhoneButton({
   variant = "secondary",
   label = "Jetzt anrufen",
+  cmsKey,
   source = "",
   className = "",
 }: {
   variant?: BtnVariant;
   label?: string;
+  cmsKey?: string;
   source?: string;
   className?: string;
 }) {
@@ -92,7 +104,7 @@ export function PhoneButton({
   return (
     <TrackedLink event="phone_clicked" source={source} href={telHref()} className={cx("btn", btnVariantClass(variant), className)}>
       <Icon name="phone" />
-      <span>{label}</span>
+      <span data-cms={cmsKey}>{label}</span>
     </TrackedLink>
   );
 }

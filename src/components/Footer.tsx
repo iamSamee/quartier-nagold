@@ -4,6 +4,7 @@ import { cacheLife } from "next/cache";
 import { siteConfig, landingPages } from "@/config/site";
 import { formatAddress, hasAddress, hasEmail, hasGallery, hasPhone } from "@/lib/helpers";
 import { hasWhatsapp } from "@/lib/booking";
+import { getCms } from "@/cms/store";
 import { EmailLink, PhoneLink, WhatsAppButton } from "./Buttons";
 
 const footerNav = [
@@ -22,16 +23,20 @@ async function CurrentYear() {
   return <>{new Date().getFullYear()}</>;
 }
 
-export function Footer() {
+export async function Footer() {
+  const { t, img } = await getCms();
+  const logo = img(siteConfig.logo);
   return (
     <footer className="site-footer">
       <div className="container-page">
         <div className="footer-grid">
           <div className="footer-brand">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={siteConfig.logo} alt={siteConfig.logoAlt} width={siteConfig.logoWidth} height={siteConfig.logoHeight} className="logo-img-footer" />
+            <img src={logo.src} alt={logo.alt} width={logo.width} height={logo.height} className="logo-img-footer" data-cms-img={siteConfig.logo} />
             <p className="brand-name">{siteConfig.name}</p>
-            <p className="tagline">Monteurszimmer und Mitarbeiterunterkünfte in Nagold</p>
+            <p className="tagline" data-cms="footer.tagline">
+              {t("footer.tagline")}
+            </p>
 
             <address className="footer-address">
               {hasAddress() ? formatAddress() : <span>Adresse folgt – bitte in der Konfiguration ergänzen</span>}

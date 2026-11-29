@@ -1,6 +1,7 @@
 /** Alle Seitenabschnitte (Server Components). */
 import Link from "next/link";
-import { siteConfig, siteVideo, heroImage, activeRooms, galleryImages, usedCategories, reviews, faqItems, type LandingPage, type Room } from "@/config/site";
+import { siteConfig, siteVideo, heroImage, activeRooms, galleryImages, usedCategories, reviews, faqItems, houseFeatures, type LandingPage, type Room } from "@/config/site";
+import { getCms } from "@/cms/store";
 import {
   averageRating,
   formatAddress,
@@ -25,20 +26,27 @@ import { AvailButton, PhoneButton, WhatsAppButton } from "./Buttons";
 import { Icon, IconPlaySmall, type IconName } from "./Icons";
 import { Gallery as GalleryClient, MapConsent, RoomFeatures, RouteLink, VideoFrame } from "./Interactive";
 
-const loc = siteConfig.location;
-const distances: { icon: IconName; value: string; label: string }[] = [
-  { icon: "train", value: loc.trainStationDistance, label: loc.trainStationLabel },
-  { icon: "walk", value: loc.cityCenterWalkingTime, label: loc.cityCenterLabel },
-  { icon: "factory", value: loc.ldtWalkingTime, label: loc.ldtLabel },
+type T = (key: string) => string;
+type Item = { key?: string; text: string };
+
+/** Lage-Kennzahlen (Wert + Bezeichnung), im CMS unter "Lage-Kennzahlen". */
+const distanceKeys: { icon: IconName; key: string }[] = [
+  { icon: "train", key: "loc.station" },
+  { icon: "walk", key: "loc.center" },
+  { icon: "factory", key: "loc.ldt" },
 ];
 
-function CheckList({ items, className, iconClass = "icon" }: { items: string[]; className: string; iconClass?: string }) {
+/** Nummerierte CMS-Texte als Liste, z. B. prefix "hero.highlight" -> hero.highlight.1..n */
+const numbered = (t: T, prefix: string, count: number): Item[] =>
+  Array.from({ length: count }, (_, i) => ({ key: `${prefix}.${i + 1}`, text: t(`${prefix}.${i + 1}`) }));
+
+function CheckList({ items, className, iconClass = "icon" }: { items: Item[]; className: string; iconClass?: string }) {
   return (
     <ul className={className}>
-      {items.map((item) => (
-        <li key={item}>
+      {items.map((item, i) => (
+        <li key={item.key ?? i}>
           <Icon name="check" className={iconClass} />
-          <span>{item}</span>
+          <span data-cms={item.key}>{item.text}</span>
         </li>
       ))}
     </ul>
@@ -48,22 +56,18 @@ function CheckList({ items, className, iconClass = "icon" }: { items: string[]; 
 // ---------------------------------------------------------------------------
 // Hero (Startseite)
 // ---------------------------------------------------------------------------
-export function Hero() {
-  const highlights = [
-    `Bahnhof nur ${loc.trainStationDistance} entfernt`,
-    `Innenstadt in ca. ${loc.cityCenterWalkingTime} erreichbar`,
-    "Kostenloses WLAN inklusive",
-    "Eigene Küche und eigenes Bad",
-    "Für Einzelpersonen und Teams",
-    "Direkte Anfrage ohne Buchungsportal",
-  ];
+export async function Hero() {
+  const { t, img } = await getCms();
+  const highlights = numbered(t, "hero.highlight", 6);
+  const hero = img(heroImage.src);
+  const logo = img(siteConfig.logo);
   const price = headlinePrice();
   return (
     <section className="hero">
       {hasHeroImage() && (
         <div aria-hidden="true" className="hero-image-wrap">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={heroImage.src} alt="" style={{ objectPosition: heroImage.focus }} />
+          <img src={hero.src} alt="" data-cms-img={heroImage.src} style={{ objectPosition: heroImage.focus }} />
           <div className="hero-image-scrim-1" />
           <div className="hero-image-scrim-2" />
           <div className="hero-image-scrim-3" />
@@ -72,17 +76,19 @@ export function Hero() {
       <div aria-hidden="true" className="hero-radial" />
       <div aria-hidden="true" className="hero-watermark">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={siteConfig.logo} alt="" width={siteConfig.logoWidth} height={siteConfig.logoHeight} />
+        <img src={logo.src} alt="" width={logo.width} height={logo.height} data-cms-img={siteConfig.logo} />
       </div>
 
       <div className="container-page hero-inner">
         <div className="hero-grid">
           <div>
             <p className="hero-badge">
-              <span className="dot" aria-hidden="true" /> Zentral in Nagold
+              <span className="dot" aria-hidden="true" /> <span data-cms="hero.badge">{t("hero.badge")}</span>
             </p>
-            <h1>Monteurszimmer &amp; Mitarbeiter&shy;unterkünfte in Nagold</h1>
-            <p className="hero-sub">Zentral gelegen. Flexibel buchbar. Ideal für Monteure, Mitarbeiter und Geschäftsreisende.</p>
+            <h1 data-cms="hero.title">{t("hero.title")}</h1>
+            <p className="hero-sub" data-cms="hero.subtitle">
+              {t("hero.subtitle")}
+            </p>
 
             <CheckList items={highlights} className="checklist two-col checklist-on-dark" />
 
@@ -92,11 +98,13 @@ export function Hero() {
             </div>
 
             <dl className="hero-stats">
-              {distances.map((d) => (
+              {distanceKeys.map((d) => (
                 <div key={d.icon}>
                   <Icon name={d.icon} className="icon icon-md" />
-                  <dt className="stat-number">{d.value}</dt>
-                  <dd>{d.label}</dd>
+                  <dt className="stat-number" data-cms={`${d.key}.value`}>
+                    {t(`${d.key}.value`)}
+                  </dt>
+                  <dd data-cms={`${d.key}.label`}>{t(`${d.key}.label`)}</dd>
                 </div>
               ))}
             </dl>
@@ -106,8 +114,8 @@ export function Hero() {
             <div className="hero-panel">
               <div className="hero-panel-inner">
                 <div className="hero-panel-head">
-                  <h2>Verfügbarkeit prüfen</h2>
-                  <p>Zeitraum und Personenzahl angeben – den Rest klären wir direkt mit Ihnen.</p>
+                  <h2 data-cms="hero.panel.title">{t("hero.panel.title")}</h2>
+                  <p data-cms="hero.panel.text">{t("hero.panel.text")}</p>
                 </div>
                 <AvailabilitySearch source="hero" variant="bare" />
               </div>
@@ -126,7 +134,7 @@ export function Hero() {
                   </>
                 )}
                 <br />
-                Direkt beim Vermieter anfragen – ohne Buchungsportal.
+                <span data-cms="hero.price.note">{t("hero.price.note")}</span>
               </p>
             )}
           </div>
@@ -139,8 +147,9 @@ export function Hero() {
 // ---------------------------------------------------------------------------
 // Video
 // ---------------------------------------------------------------------------
-export function VideoSection({ source = "video" }: { source?: string }) {
+export async function VideoSection({ source = "video" }: { source?: string }) {
   if (!hasVideo()) return null;
+  const { t, img } = await getCms();
   const showOwn = hasOwnVideo();
   const showSecondary = showOwn;
   const primaryIsYouTube = !showOwn && hasYoutube();
@@ -148,7 +157,8 @@ export function VideoSection({ source = "video" }: { source?: string }) {
   const frameProps = {
     embedUrl: hasYoutube() ? youtubeEmbedUrl() : "",
     src: siteVideo.src,
-    poster: siteVideo.poster,
+    poster: img(siteVideo.poster).src,
+    posterKey: siteVideo.poster,
     captions: siteVideo.captions,
     alt: siteVideo.alt,
     aspect: siteVideo.aspect,
@@ -160,10 +170,12 @@ export function VideoSection({ source = "video" }: { source?: string }) {
         <div className={`video-dual ${showSecondary ? "has-secondary" : ""}`}>
           <div className="video-primary">
             <div className="max-prose">
-              <h2 className="section-title">{siteVideo.heading}</h2>
-              {siteVideo.description && (
-                <p className="lead" style={{ marginTop: ".75rem" }}>
-                  {siteVideo.description}
+              <h2 className="section-title" data-cms="video.title">
+                {t("video.title")}
+              </h2>
+              {t("video.text") && (
+                <p className="lead" style={{ marginTop: ".75rem" }} data-cms="video.text">
+                  {t("video.text")}
                 </p>
               )}
             </div>
@@ -174,10 +186,10 @@ export function VideoSection({ source = "video" }: { source?: string }) {
               <div className="video-side">
                 {siteVideo.chapters.length > 0 && (
                   <ul className="video-chapters">
-                    {siteVideo.chapters.map((chapter) => (
-                      <li key={chapter}>
+                    {numbered(t, "video.chapter", siteVideo.chapters.length).map((chapter) => (
+                      <li key={chapter.key}>
                         <IconPlaySmall className="icon icon-xs" />
-                        <span>{chapter}</span>
+                        <span data-cms={chapter.key}>{chapter.text}</span>
                       </li>
                     ))}
                   </ul>
@@ -199,7 +211,7 @@ export function VideoSection({ source = "video" }: { source?: string }) {
 
                 <div className="video-actions">
                   <AvailButton source={source} className="btn-auto-sm" />
-                  <p>Gefällt Ihnen, was Sie sehen? Zeitraum und Personenzahl genügen für eine Anfrage.</p>
+                  <p data-cms="video.cta">{t("video.cta")}</p>
                 </div>
               </div>
             </div>
@@ -219,27 +231,27 @@ export function VideoSection({ source = "video" }: { source?: string }) {
 // ---------------------------------------------------------------------------
 // Benefits
 // ---------------------------------------------------------------------------
-export function Benefits() {
-  const items: { icon: IconName; title: string; text: string }[] = [
-    { icon: "map-pin", title: "Zentrale Lage", text: "Kurze Wege zu Bahnhof, Innenstadt und wichtigen Arbeitgebern." },
-    { icon: "calendar", title: "Flexible Aufenthalte", text: "Von mehrwöchigen Einsätzen bis zu Projekten über mehrere Monate." },
-    { icon: "briefcase", title: "Für Unternehmen", text: "Auch mehrere Mitarbeiter können in einem Zug angefragt werden." },
-    { icon: "phone", title: "Direkter Kontakt", text: "Keine Vermittlung, keine Portalgebühren, keine Umwege." },
-    { icon: "clock", title: "Schnelle Anfrage", text: "Zeitraum und Personenzahl genügen für eine erste Rückmeldung." },
-    { icon: "chat", title: "Persönliche Abstimmung", text: "Ein fester Ansprechpartner für Firmen und Gäste." },
-  ];
+export async function Benefits() {
+  const { t } = await getCms();
+  const icons: IconName[] = ["map-pin", "calendar", "briefcase", "phone", "clock", "chat"];
   return (
     <section className="section">
       <div className="container-page">
-        <h2 className="section-title">Einfach untergebracht.</h2>
+        <h2 className="section-title" data-cms="benefits.title">
+          {t("benefits.title")}
+        </h2>
         <div className="benefits-grid">
-          {items.map((item) => (
-            <div key={item.title}>
+          {icons.map((icon, i) => (
+            <div key={icon}>
               <span className="benefit-icon">
-                <Icon name={item.icon} className="icon icon-md" />
+                <Icon name={icon} className="icon icon-md" />
               </span>
-              <h3 className="benefit-title">{item.title}</h3>
-              <p className="benefit-text">{item.text}</p>
+              <h3 className="benefit-title" data-cms={`benefits.${i + 1}.title`}>
+                {t(`benefits.${i + 1}.title`)}
+              </h3>
+              <p className="benefit-text" data-cms={`benefits.${i + 1}.text`}>
+                {t(`benefits.${i + 1}.text`)}
+              </p>
             </div>
           ))}
         </div>
@@ -251,24 +263,30 @@ export function Benefits() {
 // ---------------------------------------------------------------------------
 // Quartiere
 // ---------------------------------------------------------------------------
-function RoomCard({ room }: { room: Room }) {
-  const image = room.images[0];
+function RoomCard({ room, t, img }: { room: Room; t: T; img: Awaited<ReturnType<typeof getCms>>["img"] }) {
+  const first = room.images[0];
+  const image = first ? { ...img(first.src), key: first.src } : null;
+  const name = t(`room.${room.id}.name`);
+  const features = room.features.map((f) => {
+    const i = houseFeatures.indexOf(f);
+    return i >= 0 ? { key: `features.${i + 1}`, text: t(`features.${i + 1}`) } : { text: f };
+  });
   const price = roomPriceText(room);
   return (
     <article className="card room-card">
       <div className="room-media">
         {image ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={image.src} alt={image.alt} loading="lazy" />
+          <img src={image.src} alt={image.alt} loading="lazy" data-cms-img={image.key} />
         ) : (
           <div className="room-placeholder">
             <Icon name="image-placeholder" className="icon icon-2xl" />
-            <span>{room.name} – Bild noch nicht hinterlegt</span>
+            <span>{name} – Bild noch nicht hinterlegt</span>
           </div>
         )}
       </div>
       <div className="room-body">
-        <h3>{room.name}</h3>
+        <h3 data-cms={`room.${room.id}.name`}>{name}</h3>
         <ul className="room-meta">
           {room.persons ? (
             <li>
@@ -285,8 +303,10 @@ function RoomCard({ room }: { room: Room }) {
           ) : null}
           {room.sizeSqm ? <li>{room.sizeSqm} m²</li> : null}
         </ul>
-        <p className="room-desc">{room.description}</p>
-        <RoomFeatures features={room.features} />
+        <p className="room-desc" data-cms={`room.${room.id}.description`}>
+          {t(`room.${room.id}.description`)}
+        </p>
+        <RoomFeatures features={features} />
         <div className="room-footer">
           <p className="room-price">
             <span className="stat-number">{price.main}</span>
@@ -299,21 +319,23 @@ function RoomCard({ room }: { room: Room }) {
   );
 }
 
-export function RoomSection() {
+export async function RoomSection() {
   if (activeRooms.length === 0) return null;
+  const { t, img } = await getCms();
   return (
     <section id="unterkunft" className="section scroll-mt-20">
       <div className="container-page">
         <div className="max-prose">
-          <h2 className="section-title">Ihr Quartier</h2>
-          <p className="lead" style={{ marginTop: ".75rem" }}>
-            {siteConfig.booking.totalUnits} voll ausgestattete Quartiere für jeweils {siteConfig.booking.maxGuestsPerUnit} Personen – mit eigener Küche und
-            eigenem Bad.
+          <h2 className="section-title" data-cms="rooms.title">
+            {t("rooms.title")}
+          </h2>
+          <p className="lead" style={{ marginTop: ".75rem" }} data-cms="rooms.lead">
+            {t("rooms.lead")}
           </p>
         </div>
         <div className="room-grid">
           {activeRooms.map((room) => (
-            <RoomCard key={room.id} room={room} />
+            <RoomCard key={room.id} room={room} t={t} img={img} />
           ))}
         </div>
       </div>
@@ -324,33 +346,30 @@ export function RoomSection() {
 // ---------------------------------------------------------------------------
 // Firmen
 // ---------------------------------------------------------------------------
-export function CompanyBooking() {
-  const advantages = [
-    "Mehrere Mitarbeiter gleichzeitig möglich",
-    "Aufenthalte über mehrere Wochen oder Monate",
-    "Eine zentrale Anfrage statt vieler Einzelbuchungen",
-    "Schnelle Abstimmung, individuelle Angebote",
-    "Fester persönlicher Ansprechpartner",
-    "Auch für wiederkehrende Einsätze",
-  ];
+export async function CompanyBooking() {
+  const { t } = await getCms();
+  const advantages = numbered(t, "company.item", 6);
   return (
     <section id="firmen" className="section scroll-mt-20 company-section">
       <div className="container-page">
         <div className="company-grid">
           <div>
-            <h2 className="section-title" style={{ color: "#fff" }}>
-              Unterkunft für Ihre Mitarbeiter gesucht?
+            <h2 className="section-title" style={{ color: "#fff" }} data-cms="company.title">
+              {t("company.title")}
             </h2>
-            <p className="max-prose" style={{ marginTop: "1rem", fontSize: "1.125rem", lineHeight: 1.6, color: "var(--navy-100)" }}>
-              Sie benötigen kurzfristig oder regelmäßig Unterkünfte für Monteure, Techniker oder Projektmitarbeiter in Nagold? Teilen Sie uns Personenzahl und
-              Aufenthaltszeitraum mit – wir erstellen Ihnen ein passendes Angebot.
+            <p
+              className="max-prose"
+              style={{ marginTop: "1rem", fontSize: "1.125rem", lineHeight: 1.6, color: "var(--navy-100)" }}
+              data-cms="company.text"
+            >
+              {t("company.text")}
             </p>
             <CheckList items={advantages} className="company-list" />
           </div>
           <div className="company-panel">
-            <p>Nennen Sie uns Zeitraum und Personenzahl – den Rest übernehmen wir.</p>
+            <p data-cms="company.panel">{t("company.panel")}</p>
             <div className="company-panel-actions">
-              <AvailButton label="Firmenunterkunft anfragen" inquiryType="company" source="firmenbereich" event="company_request_clicked" className="btn-full" />
+              <AvailButton label={t("company.button")} cmsKey="company.button" inquiryType="company" source="firmenbereich" event="company_request_clicked" className="btn-full" />
               <PhoneButton variant="on-dark" source="firmenbereich" className="btn-full" />
             </div>
           </div>
@@ -363,15 +382,9 @@ export function CompanyBooking() {
 // ---------------------------------------------------------------------------
 // Langzeit
 // ---------------------------------------------------------------------------
-export function LongStaySection() {
-  const advantages = [
-    "Planbarer Aufenthalt über die gesamte Projektlaufzeit",
-    "Mehrere Mitarbeiter gleichzeitig möglich",
-    "Flexible Laufzeiten",
-    "Individuelle Konditionen möglich",
-    "Direkter Ansprechpartner",
-    "Weniger organisatorischer Aufwand für Ihr Unternehmen",
-  ];
+export async function LongStaySection() {
+  const { t } = await getCms();
+  const advantages = numbered(t, "longstay.item", 6);
   const price = headlinePrice();
   const tiers = monthlyTiersPerPerson();
   return (
@@ -379,10 +392,11 @@ export function LongStaySection() {
       <div className="container-page">
         <div className="longstay-grid">
           <div>
-            <h2 className="section-title">Mitarbeiter länger in Nagold?</h2>
-            <p className="lead max-prose" style={{ marginTop: "1rem" }}>
-              Bei längeren Projekten oder Arbeitseinsätzen können Unterkünfte über mehrere Wochen oder Monate angefragt werden. Ab drei, sechs und neun Monaten
-              gelten gestaffelte Monatspreise.
+            <h2 className="section-title" data-cms="longstay.title">
+              {t("longstay.title")}
+            </h2>
+            <p className="lead max-prose" style={{ marginTop: "1rem" }} data-cms="longstay.text">
+              {t("longstay.text")}
             </p>
             <CheckList items={advantages} className="longstay-list" />
           </div>
@@ -390,7 +404,9 @@ export function LongStaySection() {
           <div className="card longstay-panel">
             {price.show ? (
               <>
-                <p className="longstay-label">Langzeitpreis</p>
+                <p className="longstay-label" data-cms="longstay.label">
+                  {t("longstay.label")}
+                </p>
                 <p className="longstay-price stat-number">
                   {price.amount}
                   <span className="unit">{price.unit}</span>
@@ -412,7 +428,9 @@ export function LongStaySection() {
                     ))}
                   </dl>
                 )}
-                <p className="longstay-note">{siteConfig.pricing.note}</p>
+                <p className="longstay-note" data-cms="longstay.note">
+                  {t("longstay.note")}
+                </p>
               </>
             ) : (
               <>
@@ -421,7 +439,7 @@ export function LongStaySection() {
               </>
             )}
             <div style={{ marginTop: "1.5rem" }}>
-              <AvailButton label="Langzeitunterkunft anfragen" inquiryType="longstay" source="langzeitbereich" event="longstay_request_clicked" className="btn-full" />
+              <AvailButton label={t("longstay.button")} cmsKey="longstay.button" inquiryType="longstay" source="langzeitbereich" event="longstay_request_clicked" className="btn-full" />
             </div>
           </div>
         </div>
@@ -433,7 +451,8 @@ export function LongStaySection() {
 // ---------------------------------------------------------------------------
 // Lage
 // ---------------------------------------------------------------------------
-export function LocationSection() {
+export async function LocationSection() {
+  const { t } = await getCms();
   const mapEmbedded = mapIsEmbedded();
   const mapLinked = siteConfig.googleMapsUrl.trim() !== "";
   const mapTitle = `Karte: Lage von ${siteConfig.name} in Nagold`;
@@ -441,18 +460,22 @@ export function LocationSection() {
     <section id="lage" className="section scroll-mt-20">
       <div className="container-page">
         <div className="max-prose">
-          <h2 className="section-title">Zentral in Nagold</h2>
-          <p className="lead" style={{ marginTop: ".75rem" }}>
-            Kurze Wege zu Bahnhof, Innenstadt und Arbeitsstelle – zu Fuß, ohne Auto.
+          <h2 className="section-title" data-cms="location.title">
+            {t("location.title")}
+          </h2>
+          <p className="lead" style={{ marginTop: ".75rem" }} data-cms="location.lead">
+            {t("location.lead")}
           </p>
         </div>
 
         <dl className="location-stats">
-          {distances.map((d) => (
+          {distanceKeys.map((d) => (
             <div key={d.icon} className="card">
               <Icon name={d.icon} className="icon icon-lg" />
-              <dt className="stat-number">{d.value}</dt>
-              <dd>{d.label}</dd>
+              <dt className="stat-number" data-cms={`${d.key}.value`}>
+                {t(`${d.key}.value`)}
+              </dt>
+              <dd data-cms={`${d.key}.label`}>{t(`${d.key}.label`)}</dd>
             </div>
           ))}
         </dl>
@@ -472,13 +495,11 @@ export function LocationSection() {
           </div>
 
           <div className="card arrival-card">
-            <h3>Anreise</h3>
-            <p>
-              Mit der Bahn bis Nagold und in wenigen Minuten zu Fuß zur Unterkunft. Parkplätze stehen direkt am Haus nach Verfügbarkeit zur Verfügung.
-            </p>
+            <h3 data-cms="location.arrival.title">{t("location.arrival.title")}</h3>
+            <p data-cms="location.arrival.text">{t("location.arrival.text")}</p>
             <div className="arrival-actions">
               {mapEmbedded && mapLinked && <RouteLink href={siteConfig.googleMapsUrl} />}
-              <AvailButton label="Unterkunft in Nagold anfragen" source="lage" className="btn-full" />
+              <AvailButton label={t("location.button")} cmsKey="location.button" source="lage" className="btn-full" />
             </div>
           </div>
         </div>
@@ -490,9 +511,14 @@ export function LocationSection() {
 // ---------------------------------------------------------------------------
 // Galerie
 // ---------------------------------------------------------------------------
-export function GallerySection() {
+export async function GallerySection() {
   if (!hasGallery()) return null;
-  return <GalleryClient images={galleryImages} categories={usedCategories} />;
+  const { t, img } = await getCms();
+  const images = galleryImages.map((image) => {
+    const o = img(image.src);
+    return { ...image, src: o.src, alt: o.alt, cmsKey: image.src };
+  });
+  return <GalleryClient title={t("gallery.title")} images={images} categories={usedCategories} />;
 }
 
 // ---------------------------------------------------------------------------
@@ -559,20 +585,23 @@ export function ReviewsSection() {
 // ---------------------------------------------------------------------------
 // FAQ - natives details/summary
 // ---------------------------------------------------------------------------
-export function FaqSection() {
+export async function FaqSection() {
+  const { t } = await getCms();
   return (
     <section id="faq" className="section scroll-mt-20">
       <div className="container-page">
         <div style={{ marginInline: "auto", maxWidth: "48rem" }}>
-          <h2 className="section-title">Häufige Fragen</h2>
+          <h2 className="section-title" data-cms="faq.title">
+            {t("faq.title")}
+          </h2>
           <div className="faq-list">
-            {faqItems.map((item) => (
-              <details key={item.question} className="faq-item">
+            {faqItems.map((_, i) => (
+              <details key={i} className="faq-item">
                 <summary>
-                  {item.question}
+                  <span data-cms={`faq.${i + 1}.q`}>{t(`faq.${i + 1}.q`)}</span>
                   <Icon name="chevron-down" className="icon chevron" />
                 </summary>
-                <p>{item.answer}</p>
+                <p data-cms={`faq.${i + 1}.a`}>{t(`faq.${i + 1}.a`)}</p>
               </details>
             ))}
           </div>
@@ -585,15 +614,18 @@ export function FaqSection() {
 // ---------------------------------------------------------------------------
 // Abschluss-CTA
 // ---------------------------------------------------------------------------
-export function FinalCta() {
+export async function FinalCta() {
+  const { t } = await getCms();
   return (
     <section id="kontakt" className="final-cta">
       <div className="container-page final-cta-inner">
-        <h2 className="section-title">Unterkunft in Nagold gesucht?</h2>
-        <p>Jetzt Zeitraum und Personenzahl angeben und Verfügbarkeit prüfen.</p>
+        <h2 className="section-title" data-cms="final.title">
+          {t("final.title")}
+        </h2>
+        <p data-cms="final.text">{t("final.text")}</p>
         <div className="final-cta-actions">
-          <AvailButton label="Jetzt Verfügbarkeit prüfen" variant="on-gold" source="abschluss-cta" className="btn-full btn-auto-sm" />
-          <PhoneButton label="Direkt anrufen" variant="outline-dark" source="abschluss-cta" className="btn-full btn-auto-sm" />
+          <AvailButton label={t("final.button")} cmsKey="final.button" variant="on-gold" source="abschluss-cta" className="btn-full btn-auto-sm" />
+          <PhoneButton label={t("final.phone")} cmsKey="final.phone" variant="outline-dark" source="abschluss-cta" className="btn-full btn-auto-sm" />
           <WhatsAppButton source="abschluss-cta" className="btn-full btn-auto-sm" />
         </div>
       </div>
@@ -604,7 +636,8 @@ export function FinalCta() {
 // ---------------------------------------------------------------------------
 // Landingpage-Kopf
 // ---------------------------------------------------------------------------
-export function LandingHero({ page }: { page: LandingPage }) {
+export async function LandingHero({ page }: { page: LandingPage }) {
+  const { t } = await getCms();
   const source = `landing-${page.slug}`;
   return (
     <section className="landing-hero">
@@ -623,7 +656,7 @@ export function LandingHero({ page }: { page: LandingPage }) {
           <div>
             <h1>{page.heading}</h1>
             <p className="hero-sub">{page.intro}</p>
-            <CheckList items={page.bullets} className="checklist checklist-on-dark" />
+            <CheckList items={page.bullets.map((text) => ({ text }))} className="checklist checklist-on-dark" />
             <div className="hero-actions">
               <PhoneButton variant="on-dark" source={source} />
               <WhatsAppButton source={source} label="WhatsApp-Anfrage" />
@@ -639,7 +672,7 @@ export function LandingHero({ page }: { page: LandingPage }) {
               <AvailabilitySearch variant="bare" source={source} />
             </div>
             <p className="landing-meta">
-              {loc.trainStationLabel} rund {loc.trainStationDistance} entfernt · Innenstadt etwa {loc.cityCenterWalkingTime} zu Fuß
+              {t("loc.station.label")} rund {t("loc.station.value")} entfernt · Innenstadt etwa {t("loc.center.value")} zu Fuß
             </p>
           </div>
         </div>

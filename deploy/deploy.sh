@@ -26,6 +26,7 @@ mkdir -p "$RELEASE"
 git -C repo archive "$BRANCH" | tar -x -C "$RELEASE"
 ln -s "$APP_DIR/shared/.env.local" "$RELEASE/.env.local"
 ln -s "$APP_DIR/shared/data" "$RELEASE/data"
+ln -s "$APP_DIR/shared/content" "$RELEASE/content"   # CMS: Editor-Änderungen + Uploads
 
 cd "$RELEASE"
 npm ci --no-audit --no-fund --loglevel=error

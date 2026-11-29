@@ -16,7 +16,9 @@ const headerNav = [
   { label: "Kontakt", href: "/#kontakt" },
 ];
 
-export function Header() {
+type Logo = { src: string; alt: string; width?: number; height?: number };
+
+export function Header({ logo }: { logo: Logo }) {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -33,7 +35,7 @@ export function Header() {
       <div className="container-page">
         <Link href="/" className="logo-link" aria-label={`${siteConfig.name} – zur Startseite`}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={siteConfig.logo} alt={siteConfig.logoAlt} width={siteConfig.logoWidth} height={siteConfig.logoHeight} className="logo-img" />
+          <img src={logo.src} alt={logo.alt} width={logo.width} height={logo.height} className="logo-img" data-cms-img={siteConfig.logo} />
         </Link>
 
         <nav aria-label="Hauptnavigation" className="main-nav">
