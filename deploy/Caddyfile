@@ -1,19 +1,12 @@
-# HTTPS certificates are issued automatically once DNS points to this server.
-quartier-nagold.de {
-	redir https://www.quartier-nagold.de{uri} permanent
-}
+# Hauptadresse: https://www.quartier-nagold.de
+# HTTPS-Zertifikate holt Caddy automatisch (Let's Encrypt).
 
 www.quartier-nagold.de {
 	encode zstd gzip
 	reverse_proxy 127.0.0.1:3000
 }
 
-# Preview by IP until DNS is switched (plain HTTP). Remove after go-live.
-http://212.227.245.170 {
-	encode zstd gzip
-	reverse_proxy 127.0.0.1:3000
-}
-app.quartier-nagold.de {
-	encode zstd gzip
-	reverse_proxy 127.0.0.1:3000
+# Ohne www und die frühere Vorschau-Subdomain -> dauerhaft auf www (Pfad bleibt erhalten).
+quartier-nagold.de, app.quartier-nagold.de {
+	redir https://www.quartier-nagold.de{uri} permanent
 }
