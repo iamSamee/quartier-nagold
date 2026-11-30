@@ -10,3 +10,9 @@ www.quartier-nagold.de {
 quartier-nagold.de, app.quartier-nagold.de {
 	redir https://www.quartier-nagold.de{uri} permanent
 }
+
+# Buchungsverwaltung (separate App, Repo iamSamee/buchungen.quartier-nagold.de)
+buchungen.quartier-nagold.de {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:3100
+}

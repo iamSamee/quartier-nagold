@@ -45,6 +45,9 @@ src/lib/helpers.ts               Preise, Rechtliches, Schema.org
 `POST /api/anfrage`: Honeypot → Rate-Limit (5 je IP / 10 Min., In-Memory) →
 Validierung → Backup-Log in `data/inquiries.log` → Versand per SMTP (nodemailer).
 Schlägt der Versand fehl, ist die Anfrage trotzdem im Log gesichert.
+Sind `BOOKING_INTAKE_URL` und `BOOKING_INTAKE_KEY` gesetzt, wird jede Anfrage
+zusätzlich in der Buchungsverwaltung (separate App) als „Anfrage“ angelegt;
+ist sie nicht erreichbar, wird das nur geloggt.
 `data/` ist per `.gitignore` ausgeschlossen (personenbezogene Daten).
 
 ## Unterschiede zur PHP-Version

@@ -102,6 +102,22 @@ export async function POST(request: Request) {
     console.error("Backup-Log konnte nicht geschrieben werden:", err);
   }
 
+  // --- An die Buchungsverwaltung weitergeben (parallel zum Mailversand) ------------
+  const forwarded = forwardToBookingSystem({
+    arrivalDate: arrival,
+    departureDate: departure,
+    guests,
+    rooms,
+    firstName,
+    lastName,
+    company,
+    phone,
+    email,
+    message,
+    inquiryType,
+    source,
+  });
+
   // --- E-Mail-Versand ------------------------------------------------------------
   const mailData: InquiryEmailData = {
     siteName: siteConfig.name,
@@ -182,8 +198,34 @@ export async function POST(request: Request) {
     }
   }
 
+  await forwarded;
+
   // Selbst wenn der Mailversand fehlschlägt, ist die Anfrage im Backup-Log gesichert.
   return respond(200, { success: true, mailSent, confirmationSent });
+}
+
+/**
+ * Legt die Anfrage zusätzlich in der Buchungsverwaltung an (eigene App, siehe
+ * BOOKING_INTAKE_URL / BOOKING_INTAKE_KEY in .env.example). Ohne beide Werte passiert
+ * nichts. Fehler werden nur geloggt: Für den Gast zählt die Anfrage trotzdem als
+ * gesendet, und sie steht weiterhin im Backup-Log und in der E-Mail.
+ */
+async function forwardToBookingSystem(payload: Record<string, string | number>): Promise<void> {
+  const url = (process.env.BOOKING_INTAKE_URL ?? "").trim();
+  const key = (process.env.BOOKING_INTAKE_KEY ?? "").trim();
+  if (!url || !key) return;
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(8_000),
+      cache: "no-store",
+    });
+    if (!res.ok) console.error(`Buchungsverwaltung hat die Anfrage abgelehnt: HTTP ${res.status}`, await res.text().catch(() => ""));
+  } catch (err) {
+    console.error("Buchungsverwaltung nicht erreichbar:", err);
+  }
 }
 
 export function GET() {
