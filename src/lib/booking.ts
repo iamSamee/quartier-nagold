@@ -142,8 +142,11 @@ export function validateInquiry(input: Partial<Inquiry>): FieldErrors {
   }
 
   if (!str(input.firstName).trim()) errors.firstName = "Bitte Vorname angeben.";
+  else if (str(input.firstName).trim().length > 80) errors.firstName = "Bitte maximal 80 Zeichen.";
   if (!str(input.lastName).trim()) errors.lastName = "Bitte Nachname angeben.";
+  else if (str(input.lastName).trim().length > 80) errors.lastName = "Bitte maximal 80 Zeichen.";
   if (!str(input.company).trim()) errors.company = "Bitte Firma angeben – bei privaten Anfragen genügt „privat“.";
+  else if (str(input.company).trim().length > 120) errors.company = "Bitte maximal 120 Zeichen.";
 
   const phone = str(input.phone).trim();
   if (!phone) {

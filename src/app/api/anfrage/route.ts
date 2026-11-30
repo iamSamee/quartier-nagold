@@ -6,9 +6,9 @@
 import { appendFile, mkdir } from "node:fs/promises";
 import path from "node:path";
 import nodemailer from "nodemailer";
-import { siteConfig } from "@/config/site";
+import { legalConfig, siteConfig } from "@/config/site";
 import { formatDateDe, nightsBetween, validateInquiry, hasErrors, type Inquiry } from "@/lib/booking";
-import { renderInquiryEmail } from "@/lib/inquiryEmail";
+import { renderConfirmationEmail, renderInquiryEmail, type InquiryEmailData } from "@/lib/inquiryEmail";
 
 const respond = (status: number, body: Record<string, unknown>) => Response.json(body, { status });
 
@@ -102,7 +102,7 @@ export async function POST(request: Request) {
   }
 
   // --- E-Mail-Versand ------------------------------------------------------------
-  const { subject, html, text } = renderInquiryEmail({
+  const mailData: InquiryEmailData = {
     siteName: siteConfig.name,
     typeLabel: INQUIRY_TYPE_LABEL[inquiryType] ?? "Anfrage",
     inquiryType,
@@ -119,9 +119,11 @@ export async function POST(request: Request) {
     email,
     message,
     receivedAt: new Date(),
-  });
+  };
+  const notification = renderInquiryEmail(mailData);
 
   let mailSent = false;
+  let confirmationSent = false;
   const to = (process.env.SMTP_TO_EMAIL ?? "").trim();
   if (to && process.env.SMTP_HOST) {
     try {
@@ -141,22 +143,46 @@ export async function POST(request: Request) {
       });
       const fromEmail = process.env.SMTP_FROM_EMAIL || process.env.SMTP_USER;
       const fromName = process.env.SMTP_FROM_NAME || siteConfig.name;
-      await transporter.sendMail({
-        from: { name: fromName, address: fromEmail as string },
-        to,
-        replyTo: email ? { name: `${firstName} ${lastName}`.trim(), address: email } : undefined,
-        subject,
-        text,
-        html,
-      });
-      mailSent = true;
+      const from = { name: fromName, address: fromEmail as string };
+
+      // 1) Benachrichtigung an den Vermieter. "Antworten" geht an den Gast.
+      try {
+        await transporter.sendMail({
+          from,
+          to,
+          replyTo: email ? { name: `${firstName} ${lastName}`.trim(), address: email } : undefined,
+          ...notification,
+        });
+        mailSent = true;
+      } catch (err) {
+        console.error("Anfrage-Mailversand fehlgeschlagen:", err);
+      }
+
+      // 2) Eingangsbestätigung an den Gast. "Antworten" geht an den Vermieter.
+      //    Unabhängig von 1): Ein Fehler hier beeinflusst die Anfrage nicht.
+      if (email) {
+        try {
+          const b = legalConfig.businessAddress;
+          const confirmation = renderConfirmationEmail(mailData, {
+            siteUrl: siteConfig.url,
+            phone: siteConfig.phone,
+            phoneDisplay: siteConfig.phoneDisplay,
+            email: siteConfig.email,
+            legalLine: [legalConfig.companyName || siteConfig.name, b.street, `${b.postalCode} ${b.city}`.trim()].filter(Boolean).join(" · "),
+          });
+          await transporter.sendMail({ from, to: email, replyTo: to, ...confirmation });
+          confirmationSent = true;
+        } catch (err) {
+          console.error("Eingangsbestätigung an den Gast fehlgeschlagen:", err);
+        }
+      }
     } catch (err) {
-      console.error("Anfrage-Mailversand fehlgeschlagen:", err);
+      console.error("SMTP-Verbindung fehlgeschlagen:", err);
     }
   }
 
   // Selbst wenn der Mailversand fehlschlägt, ist die Anfrage im Backup-Log gesichert.
-  return respond(200, { success: true, mailSent });
+  return respond(200, { success: true, mailSent, confirmationSent });
 }
 
 export function GET() {

@@ -34,6 +34,7 @@ export function BookingForm() {
   const [formError, setFormError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState(false);
+  const [confirmationSent, setConfirmationSent] = useState(false);
   const [started, setStarted] = useState(false);
   const successRef = useRef<HTMLDivElement>(null);
 
@@ -122,6 +123,7 @@ export function BookingForm() {
         guests: inquiry.guests,
         nights: nightsBetween(inquiry.arrivalDate, inquiry.departureDate),
       });
+      setConfirmationSent(payload.confirmationSent === true);
       setSuccess(true);
       window.setTimeout(() => successRef.current?.focus(), 0);
     } catch {
@@ -309,6 +311,7 @@ export function BookingForm() {
             <h2 className="section-title">Vielen Dank für Ihre Anfrage.</h2>
             <p className="lead max-prose" style={{ marginInline: "auto", marginTop: ".75rem" }}>
               Wir prüfen die Verfügbarkeit und melden uns schnellstmöglich bei Ihnen.
+              {confirmationSent && " Eine Bestätigung haben wir Ihnen per E-Mail geschickt."}
             </p>
             <div className="form-success-actions">
               <PhoneButton source="formular-danke" />
