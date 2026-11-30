@@ -15,7 +15,10 @@ import { emptyContent, imageFields, textDefaults, type CmsContent } from "./sche
 import { sanitizeContent } from "./theme";
 
 export const CMS_TAG = "cms-content";
-export const CONTENT_DIR = process.env.CMS_CONTENT_DIR || path.join(process.cwd(), "content");
+// turbopackIgnore: Der Ordner wird nur zur Laufzeit gelesen. Ohne den Hinweis
+// versucht der Build, content/ mitzubündeln - auf dem Server ein Symlink nach
+// shared/content außerhalb des Projekts, woran der Build scheitert.
+export const CONTENT_DIR = process.env.CMS_CONTENT_DIR || path.join(/* turbopackIgnore: true */ process.cwd(), "content");
 export const UPLOAD_DIR = path.join(CONTENT_DIR, "uploads");
 const FILE = path.join(CONTENT_DIR, "content.json");
 const HISTORY_DIR = path.join(CONTENT_DIR, "history");

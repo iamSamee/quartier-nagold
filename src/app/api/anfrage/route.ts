@@ -29,7 +29,8 @@ function rateLimited(ip: string): boolean {
   return false;
 }
 
-const DATA_DIR = path.join(process.cwd(), "data");
+// turbopackIgnore: nur zur Laufzeit genutzt (auf dem Server ein Symlink nach shared/data).
+const DATA_DIR = path.join(/* turbopackIgnore: true */ process.cwd(), "data");
 
 const INQUIRY_TYPE_LABEL: Record<string, string> = {
   private: "Privatanfrage",
