@@ -8,6 +8,7 @@ import path from "node:path";
 import nodemailer from "nodemailer";
 import { siteConfig } from "@/config/site";
 import { formatDateDe, nightsBetween, validateInquiry, hasErrors, type Inquiry } from "@/lib/booking";
+import { renderInquiryEmail } from "@/lib/inquiryEmail";
 
 const respond = (status: number, body: Record<string, unknown>) => Response.json(body, { status });
 
@@ -101,31 +102,24 @@ export async function POST(request: Request) {
   }
 
   // --- E-Mail-Versand ------------------------------------------------------------
-  const label = INQUIRY_TYPE_LABEL[inquiryType] ?? "Anfrage";
-  const subject = `Neue ${label} über ${siteConfig.name}: ${firstName} ${lastName}`;
-  const body = [
-    `Neue Anfrage über die Website ${siteConfig.name}`,
-    "",
-    `Art der Anfrage: ${label}`,
-    source !== "" ? `Quelle: ${source}` : null,
-    "",
-    `Anreise: ${formatDateDe(arrival)}`,
-    `Abreise: ${formatDateDe(departure)}`,
-    `Nächte: ${nights}`,
-    `Personen: ${guests}`,
-    `Gewünschte Quartiere: ${rooms}`,
-    "",
-    `Vorname: ${firstName}`,
-    `Nachname: ${lastName}`,
-    `Firma: ${company}`,
-    `Telefon: ${phone}`,
-    `E-Mail: ${email}`,
-    "",
-    "Nachricht:",
+  const { subject, html, text } = renderInquiryEmail({
+    siteName: siteConfig.name,
+    typeLabel: INQUIRY_TYPE_LABEL[inquiryType] ?? "Anfrage",
+    inquiryType,
+    source,
+    arrival: formatDateDe(arrival),
+    departure: formatDateDe(departure),
+    nights,
+    guests,
+    rooms,
+    firstName,
+    lastName,
+    company,
+    phone,
+    email,
     message,
-  ]
-    .filter((l) => l !== null)
-    .join("\n");
+    receivedAt: new Date(),
+  });
 
   let mailSent = false;
   const to = (process.env.SMTP_TO_EMAIL ?? "").trim();
@@ -152,7 +146,8 @@ export async function POST(request: Request) {
         to,
         replyTo: email ? { name: `${firstName} ${lastName}`.trim(), address: email } : undefined,
         subject,
-        text: body,
+        text,
+        html,
       });
       mailSent = true;
     } catch (err) {
