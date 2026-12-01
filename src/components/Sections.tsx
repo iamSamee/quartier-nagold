@@ -575,6 +575,19 @@ export function ReviewsSection() {
             >
               Alle Bewertungen bei Google ansehen
             </a>
+            {siteConfig.googleReviewUrl && (
+              <>
+                {" · "}
+                <a
+                  href={siteConfig.googleReviewUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{ fontWeight: 600, color: "var(--navy-800)", textDecoration: "underline", textUnderlineOffset: 4 }}
+                >
+                  Eigene Bewertung schreiben
+                </a>
+              </>
+            )}
           </p>
         )}
       </div>

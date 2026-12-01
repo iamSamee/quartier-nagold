@@ -685,6 +685,8 @@ select.field { appearance: none; background-image: url("data:image/svg+xml;chars
 .footer-address { margin-top: 1rem; font-size: .875rem; line-height: 1.6; color: var(--navy-200); font-style: normal; }
 .footer-contact { margin-top: 1rem; display: grid; gap: .5rem; font-size: .875rem; }
 .footer-contact a:hover { text-decoration: underline; }
+.footer-review-link { display: inline-flex; align-items: center; gap: .4rem; color: var(--navy-100); }
+.footer-review-link span { color: #f5b400; }
 .footer-nav h2 { font-size: .875rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: #fff; }
 .footer-nav ul { margin-top: 1rem; display: grid; gap: .625rem; font-size: .875rem; }
 .footer-nav a:hover { color: #fff; text-decoration: underline; }

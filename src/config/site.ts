@@ -106,7 +106,11 @@ export const siteConfig = {
   // 'direct' | 'consent' | 'link'
   mapMode: "direct" as "direct" | "consent" | "link",
   googleMapsEmbedUrl: "",
-  googleBusinessUrl: "",
+  // Google-Unternehmensprofil (Maps-Eintrag) - für JSON-LD "sameAs" und "Alle Bewertungen ansehen".
+  googleBusinessUrl: "https://maps.app.goo.gl/nT9xBTDsnv5RZbR17",
+  // Direktlink "Bewertung schreiben" für dasselbe Profil (Place ID aus dem Maps-Eintrag).
+  // Leer = Link im Footer ausgeblendet.
+  googleReviewUrl: "https://search.google.com/local/writereview?placeid=ChIJnZljFhlbl0cRoSjPcbpm2oI",
 
   social: {
     facebook: "",

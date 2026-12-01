@@ -49,6 +49,13 @@ export async function Footer() {
                   <EmailLink source="footer" />
                 </p>
               )}
+              {siteConfig.googleReviewUrl && (
+                <p>
+                  <a href={siteConfig.googleReviewUrl} target="_blank" rel="noopener noreferrer" className="footer-review-link">
+                    <span aria-hidden="true">★</span> Bewertung auf Google schreiben
+                  </a>
+                </p>
+              )}
             </div>
 
             {hasWhatsapp() && (
