@@ -494,13 +494,27 @@ export async function LocationSection() {
             )}
           </div>
 
-          <div className="card arrival-card">
-            <h3 data-cms="location.arrival.title">{t("location.arrival.title")}</h3>
-            <p data-cms="location.arrival.text">{t("location.arrival.text")}</p>
-            <div className="arrival-actions">
-              {mapEmbedded && mapLinked && <RouteLink href={siteConfig.googleMapsUrl} />}
-              <AvailButton label={t("location.button")} cmsKey="location.button" source="lage" className="btn-full" />
+          <div className="location-side">
+            <div className="card arrival-card">
+              <h3 data-cms="location.arrival.title">{t("location.arrival.title")}</h3>
+              <p data-cms="location.arrival.text">{t("location.arrival.text")}</p>
+              <div className="arrival-actions">
+                {mapEmbedded && mapLinked && <RouteLink href={siteConfig.googleMapsUrl} />}
+                <AvailButton label={t("location.button")} cmsKey="location.button" source="lage" className="btn-full" />
+              </div>
             </div>
+
+            {siteConfig.googleReviewUrl && (
+              <div className="review-cta">
+                <p className="review-cta-stars" aria-hidden="true">★★★★★</p>
+                <h3 data-cms="location.review.title">{t("location.review.title")}</h3>
+                <p data-cms="location.review.text">{t("location.review.text")}</p>
+                <a href={siteConfig.googleReviewUrl} target="_blank" rel="noopener noreferrer" className="review-cta-link">
+                  <span data-cms="location.review.link">{t("location.review.link")}</span>
+                  <span aria-hidden="true"> →</span>
+                </a>
+              </div>
+            )}
           </div>
         </div>
       </div>

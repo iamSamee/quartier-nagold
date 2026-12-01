@@ -179,6 +179,9 @@ add(
   "Mit der Bahn bis Nagold und in wenigen Minuten zu Fuß zur Unterkunft. Parkplätze stehen direkt am Haus nach Verfügbarkeit zur Verfügung.",
 );
 add(g, "location.button", "Anreise: Button", "Unterkunft in Nagold anfragen");
+add(g, "location.review.title", "Bewertung: Überschrift", "Schon bei uns gewesen?");
+add(g, "location.review.text", "Bewertung: Text", "Wir freuen uns über Ihre Bewertung auf Google – sie hilft anderen Gästen bei der Wahl.");
+add(g, "location.review.link", "Bewertung: Link-Text", "Bewertung auf Google schreiben");
 
 g = "Galerie";
 add(g, "gallery.title", "Überschrift", "Bilder");
